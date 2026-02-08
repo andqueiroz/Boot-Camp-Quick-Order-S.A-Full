@@ -53,28 +53,28 @@ O diagrama abaixo representa visualmente todos os recursos provisionados e seus 
 graph TD
     user((Usuário Internet))
 
-    subgraph AWS_Cloud [☁️ AWS Cloud (us-east-1)]
+    subgraph AWS_Cloud ["☁️ AWS Cloud (us-east-1)"]
         
         XX[Serviços Globais]
         WAF[WAF / DDOS Shield]
         IGW[Internet Gateway]
         
-        subgraph VPC [ 🛡️ VPC Quick Order ]
+        subgraph VPC ["🛡️ VPC Quick Order"]
             
-            subgraph Public_Subnets [ 🌐 Subnets Públicas ]
+            subgraph Public_Subnets ["🌐 Subnets Públicas"]
                 ALB[Application Load Balancer]
                 NAT[NAT Gateway]
             end
             
-            subgraph Private_App [ 🔒 Subnets Aplicação ]
-                ASG[Auto Scaling Group <br/> EC2 Web Servers]
-                EKS[Worker Nodes EKS <br/> Kubernetes Cluster]
-                SQS[Amazon SQS <br/> Fila de Pedidos]
+            subgraph Private_App ["🔒 Subnets Aplicação"]
+                ASG["Auto Scaling Group <br/> EC2 Web Servers"]
+                EKS["Worker Nodes EKS <br/> Kubernetes Cluster"]
+                SQS["Amazon SQS <br/> Fila de Pedidos"]
             end
             
-            subgraph Private_DB [ 💾 Subnets Dados ]
-                RDS_Master[(RDS MySQL <br/> Primary)]
-                RDS_Standby[(RDS MySQL <br/> Standby)]
+            subgraph Private_DB ["💾 Subnets Dados"]
+                RDS_Master[("RDS MySQL <br/> Primary")]
+                RDS_Standby[("RDS MySQL <br/> Standby")]
             end
         end
     end
