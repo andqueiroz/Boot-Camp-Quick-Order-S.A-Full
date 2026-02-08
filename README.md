@@ -45,78 +45,69 @@ Esta arquitetura utiliza recursos de classe corporativa. A tabela abaixo detalha
 
 O diagrama abaixo representa visualmente todos os recursos provisionados e seus fluxos de comunicação.
 
+## 🏛 Diagrama da Arquitetura
+
+O diagrama abaixo representa visualmente todos os recursos provisionados e seus fluxos de comunicação.
+
 ```mermaid
 graph TD
-    User((Usuário Internet))
-    
-    subgraph AWS_Cloud ["☁️ AWS Cloud (us-east-1)"]
-        
-        %% Serviços Globais
-        R53[Route 53 <br/> Private DNS Zone]
-        WAF[AWS WAF <br/> Firewall de Aplicação]
-        IGW[Internet Gateway]
-        Secrets[Secrets Manager <br/> Credenciais DB]
-        S3[S3 Bucket <br/> Logs de Acesso]
+    user((Usuário Internet))
 
-        %% VPC
-        subgraph VPC ["🛡️ VPC Quick Order"]
+    subgraph AWS_Cloud [☁️ AWS Cloud (us-east-1)]
+        
+        XX[Serviços Globais]
+        WAF[WAF / DDOS Shield]
+        IGW[Internet Gateway]
+        
+        subgraph VPC [ 🛡️ VPC Quick Order ]
             
-            %% Camada Pública (DMZ)
-            subgraph Public_Subnets ["🌐 Subnets Públicas"]
+            subgraph Public_Subnets [ 🌐 Subnets Públicas ]
                 ALB[Application Load Balancer]
                 NAT[NAT Gateway]
             end
             
-            %% Camada Privada de Aplicação
-            subgraph Private_App ["⚙️ Subnets Privadas: App"]
+            subgraph Private_App [ 🔒 Subnets Aplicação ]
                 ASG[Auto Scaling Group <br/> EC2 Web Servers]
-                EKS_Workers[EKS Worker Nodes <br/> Kubernetes Cluster]
+                EKS[Worker Nodes EKS <br/> Kubernetes Cluster]
                 SQS[Amazon SQS <br/> Fila de Pedidos]
             end
             
-            %% Camada Privada de Dados
-            subgraph Private_DB ["🗄️ Subnets Privadas: Dados"]
+            subgraph Private_DB [ 💾 Subnets Dados ]
                 RDS_Master[(RDS MySQL <br/> Primary)]
                 RDS_Standby[(RDS MySQL <br/> Standby)]
             end
         end
-        
-        EKS_Control[EKS Control Plane]
     end
 
     %% FLUXOS
-    User -->|HTTPS| IGW
+    user -->|HTTPS| IGW
     IGW -->|Tráfego Entrante| WAF
     WAF -->|Requisições Filtradas| ALB
-    
+
     ALB -->|Rota /web| ASG
-    ALB -->|Rota /api| EKS_Workers
-    ALB -.->|Grava Logs| S3
-
+    ALB -->|Rota /api| EKS
+    
     ASG -->|Envia Mensagem| SQS
-    EKS_Workers -->|Processa Mensagem| SQS
-    
-    ASG -->|SQL Leitura/Escrita| RDS_Master
-    EKS_Workers -->|SQL Leitura/Escrita| RDS_Master
-    RDS_Master -.-|Replicação| RDS_Standby
-    
-    ASG -.->|Recupera Senha| Secrets
-    EKS_Workers -.->|Recupera Senha| Secrets
-    
-    ASG -.->|Updates| NAT
-    EKS_Workers -.->|Docker Pull| NAT
-    NAT -.-> IGW
+    EKS -->|Processa Mensagem| SQS
 
-    %% Estilos
+    EKS -->|SQL Leitura/Escrita| RDS_Master
+    RDS_Master -.->|Replicação| RDS_Standby
+
+    ASG -->|Updates| NAT
+    EKS -->|Docker Pull| NAT
+    NAT ..-> IGW
+
+    %% ESTILOS
     classDef public fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
     classDef private fill:#fff3e0,stroke:#e65100,stroke-width:2px;
     classDef db fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px;
     classDef security fill:#fce4ec,stroke:#880e4f,stroke-width:2px;
 
     class ALB,NAT public;
-    class ASG,EKS_Workers,SQS private;
+    class ASG,EKS,SQS private;
     class RDS_Master,RDS_Standby db;
-    class WAF,Secrets security;
+    class WAF security;
+
 📂 Estrutura do ProjetoA organização dos arquivos segue as melhores práticas de modularização do Terraform:ArquivoDescriçãoversions.tfDefinições de provedores e versões mínimas do Terraform.variables.tfVariáveis globais (Região, CIDR Blocks, Nomes).network.tfToda a camada de rede (VPC, Subnets, Gateways, Rotas).security.tfRegras de Firewall (Security Groups) e WAF.compute_web.tfEC2, Auto Scaling e Load Balancer.compute_k8s.tfCluster Kubernetes (EKS), Node Groups e IAM Roles.database.tfRDS MySQL, Subnet Groups e Secrets Manager.storage_queue.tfFilas SQS e Buckets S3.outputs.tfEndpoints e informações sensíveis após o deploy.🚀 Como ExecutarPré-requisitosAWS CLI configurado com credenciais de Administrador.Terraform instalado (v1.0+).Git instalado.Passo a PassoClone o Repositório:Bashgit clone [https://github.com/SEU-USUARIO/Boot-Camp-Quick-Order-S.A.git](https://github.com/SEU-USUARIO/Boot-Camp-Quick-Order-S.A.git)
 cd Boot-Camp-Quick-Order-S.A
 Inicialize o Terraform:Bashterraform init
