@@ -14,9 +14,9 @@ resource "aws_budgets_budget" "cost_alert" {
     
     # --- CORREÇÃO AQUI ---
     subscriber_email_addresses = [
-      "andre.qnascimento@aluno.impacta.edu.br", 
-      "and.queiroz@hotmail.com", 
-      "and.sp.queiroz@gmail.com"
+      "seu e-mail", 
+      "seu e-mail", 
+      "seu e-mail"
     ]
   }
 }
