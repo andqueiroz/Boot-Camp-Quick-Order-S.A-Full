@@ -31,19 +31,30 @@ O diagrama abaixo ilustra o fluxo de dados, desde o usuário final até os banco
 
 ---
 
-## 💰 Estimativa de Custos (FinOps)
+## 💰 Estimativa de Custos (FinOps) - Detalhada
 
-Esta arquitetura utiliza recursos de classe corporativa. A tabela abaixo detalha a estimativa de custos para manter este ambiente ligado 24/7 na região `us-east-1` (N. Virginia).
+Esta arquitetura utiliza recursos de classe corporativa. A tabela abaixo apresenta o **TCO (Total Cost of Ownership)** estimado para manter o ambiente de Produção ligado 24/7 na região `us-east-1` (N. Virginia), incluindo custos de segurança e observabilidade.
 
-| Recurso | Configuração | Qtd | Custo Unit. (Est.) | Custo Mensal (Est.) |
-| :--- | :--- | :---: | :---: | :---: |
-| **Amazon EKS Cluster** | Control Plane gerenciado | 1 | $0.10 / hora | $73.00 |
-| **NAT Gateway** | Transferência de dados + Hora | 2 | $0.045 / hora | $65.70 |
-| **EC2 (EKS Nodes)** | t3.medium (2 vCPU, 4GB RAM) | 2 | $0.0416 / hora | $60.00 |
-| **RDS MySQL** | db.t3.micro (Multi-AZ) | 1 | $0.034 / hora | $24.00 |
-| **Load Balancer (ALB)** | Application LB | 1 | $0.0225 / hora | $16.40 |
-| **Outros** | WAF, SQS, Secrets, EBS, S3 | - | Variável | $10.00 |
-| **TOTAL ESTIMADO** | | | **~$0.37 / hora** | **~$266.00 / Mês** |
+| Categoria | Recurso | Configuração / Dimensionamento | Qtd | Custo Unit. (Est.) | Total Mensal (Est.) |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **Computação (EKS)** | Amazon EKS Cluster | Control Plane Gerenciado | 1 | $73.00 / mês | $73.00 |
+| **Computação (Nodes)** | EC2 Instances (EKS) | t3.medium (2 vCPU, 4GB RAM) + 20GB EBS | 2 | $30.00 / mês | $60.00 |
+| **Computação (Web)** | EC2 Auto Scaling | t3.micro (2 vCPU, 1GB RAM) + 8GB EBS | 2 | $8.50 / mês | $17.00 |
+| **Rede** | NAT Gateway | Hora de Execução (Gateway por AZ) | 2 | $0.045 / hora | $65.70 |
+| **Rede** | Application Load Balancer | Hora + LCU (Capacidade de Processamento) | 1 | $0.0225 / hora | $16.40 |
+| **Banco de Dados** | Amazon RDS MySQL | db.t3.micro (Multi-AZ Deployment) | 1 | $0.036 / hora | $26.00 |
+| **Segurança** | AWS WAF | Web ACL + 2 Regras Gerenciadas | 1 | $5.00 fixo + regras | $7.00 |
+| **Segurança** | Secrets Manager | Armazenamento de Credenciais (DB/App) | 2 | $0.40 / segredo | $0.80 |
+| **Armazenamento** | Amazon S3 | Standard Tier (Logs, Assets, Terraform State) | 5GB | $0.023 / GB | $0.12 |
+| **Integração** | Amazon SQS | Standard Queue (1 milhão reqs/mês) | 1 | Free Tier | $0.00 |
+| **Observabilidade** | CloudWatch Logs | Ingestão e Armazenamento (5GB) | - | $0.50 / GB | $2.50 |
+| **Tráfego** | Data Transfer | Tráfego Cross-AZ e Processamento NAT (Est.) | 50GB | $0.045 / GB | $2.25 |
+| **TOTAL GERAL** | | | | **~$0.38 / hora** | **~$270.77 / Mês** |
+
+> ℹ️ **Nota de FinOps:**
+> * **NAT Gateway:** Representa ~25% do custo total. Em ambientes de desenvolvimento, recomenda-se desligar ou usar *Nat Instances* para economia.
+> * **WAF & Data Transfer:** São custos variáveis que dependem diretamente do volume de acessos do e-commerce.
+> * **Free Tier:** Alguns recursos (SQS, S3, Data Transfer) podem ter custo zero no primeiro ano de conta, mas foram listados com preço cheio para realismo.
 
 ⚠️ **Aviso:** Os valores acima são estimativas baseadas na tabela *On-Demand* da AWS. Recomenda-se destruir o ambiente (`terraform destroy`) logo após os testes para evitar cobranças.
 
